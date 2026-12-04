@@ -1,0 +1,26 @@
+[
+ {
+  "key": "a1-joined",
+  "name": "A1 · Ink, bar joined",
+  "tag": "Recommended",
+  "desc": "The bar now runs out of the stem itself, so there is one clean edge and no seam at any size."
+ },
+ {
+  "key": "a1-dot",
+  "name": "A1 · Ink, dot",
+  "tag": "",
+  "desc": "The bar becomes a marigold dot set into a dent in the stem: a full stop, a key just struck. More of a signature, a little less of an f."
+ },
+ {
+  "key": "a2-joined",
+  "name": "A2 · Paper, bar joined",
+  "tag": "",
+  "desc": "The same letter as ink on paper, like a page. The most unusual on a Home Screen, and the natural mark for the dark themes."
+ },
+ {
+  "key": "a2-dot",
+  "name": "A2 · Paper, dot",
+  "tag": "",
+  "desc": "Paper with the dot. The quietest of the four."
+ }
+]
