@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Type Fool</title>
+<meta name="description" content="From free-writing to a finished screenplay. A notebook, story bible, beat sheet and Final Draft-compatible script editor that works offline, on your device.">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Type Fool">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/CourierPrime-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script>
+  // Apply the saved theme before first paint, so dark mode doesn't flash white.
+  try { var t = localStorage.getItem('tf-theme'); if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<div id="app">
+  <nav id="rail" aria-label="Sections"></nav>
+  <div id="stage">
+    <header id="topbar"></header>
+    <main id="view"><div class="empty"><div class="spinner"></div></div></main>
+  </div>
+</div>
+<div id="overlays"></div>
+<noscript><div style="padding:40px;font:16px system-ui">Type Fool needs JavaScript turned on.</div></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

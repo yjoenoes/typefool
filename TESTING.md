@@ -1,0 +1,55 @@
+# How Type Fool was tested
+
+December 2026. Checked in Chrome and in WebKit 26.6, the engine behind Safari on iPad, iPhone and Mac.
+
+## A feature-length story
+
+The test story is synthetic: a 133-page script (148 scenes, 2,312 paragraphs), 501 notes (82,000 words, including one pasted 19,000-word treatment and 21 notes with images), 40 characters, 60 locations and ten 1 MB audio files attached to notes.
+
+The times were taken on a server, then again with the processor slowed four times to stand in for an older phone or tablet. An iPad Air M3 is faster than both.
+
+| | Normal | 4× slower |
+|---|---|---|
+| Open the script | 0.24 s | 0.88 s |
+| Each key typed mid-script (typical / slowest 5%) | 4.5 / 17.5 ms | 15.7 / 27.8 ms |
+| Each key typed in the 19,000-word note | 1.6 / 17.3 ms | 7.4 ms typical |
+| Open any section | 0.16–0.19 s | 0.23–0.65 s |
+| All of Review's checks | 0.02 s | 0.12 s |
+| Save (in the background) | 0.05 s | 0.24 s |
+| Search everything | 0.11 s | 0.16 s |
+| PDF of the 133-page script | 0.18 s | 0.89 s |
+| .fdx export / Fountain export | 0.01 s / 0.005 s | 0.02 s / 0.01 s |
+| Back up with all attachments (2.7 MB file) | 0.3 s | 1.9 s |
+
+A frame lasts about 17 ms, so typing keeps up with the screen at normal speed. Memory in use stays around 100 MB.
+
+## What the stress test changed
+
+- **Characters took 2.2 seconds to open** on this story. The writing partner read every note once per character; it now reads each note once, and works out its questions after the section has appeared. It opens in 0.16 s.
+- **Typing in a long note had small stalls.** Checking which text styles were on ran on every key, and the day's automatic snapshot could land mid-sentence. Both now wait for a pause.
+- **The last few keystrokes could miss a save.** Pressing ⌘S, switching apps or closing the window now always includes what you just typed.
+- **The same story open in two windows could overwrite itself.** Each save now checks whether the other window saved writing in the meantime. A window that's behind catches up quietly. If both hold unsaved writing, the second pauses and asks which to keep, and the other version is kept as a snapshot.
+- **A damaged backup could break a screen.** Restores and loads now repair missing or malformed parts with safe defaults.
+
+## Edits, files and offline use
+
+- **Random edits.** 1,440 random edits included emoji, right-to-left text, XML special characters, empty and 6,000-character paragraphs, splits, merges and type changes. After every batch, the script survived .fdx with its element types, text and bold, italic and underline intact. Fountain kept every word, except its own `[[notes]]` and `/* boneyard */` syntax, which Fountain drops by design. Pages and PDFs were made without error.
+- **A real script.** A test copy of a 23-page short round-trips through .fdx byte for byte. Its PDF rebuild matches 582 of its 585 paragraphs.
+- **Broken and hostile files.** 18 files were tried: truncated, random bytes, empty, wrong format, damaged backups, fake PDFs, a 5 MB text file, and HTML, Markdown and .fdx with code hidden in them. Each one ends in a clear message or a clean import, and nothing hidden in them ran.
+- **Offline.** With the server switched off, the installed app started, opened a story, read a 135-page PDF and exported a .fdx.
+- **Screens.** Every section was checked on iPad 11″ and 13″ in both orientations, at iPad Split View widths of a half, a third and two thirds, on iPhone in both orientations, on iPhone SE and on Mac. Nothing scrolls sideways or overflows. Touch targets are at least 28 points, and small chips have larger invisible tap areas.
+
+## In Final Draft
+
+Three exported `.fdx` files were opened in Final Draft 12 on a Mac: the sample story, a script built in the app with every element (a title page, dual dialogue, a speech long enough to break across pages), and the 23-page test short after a round trip with edits. Element types, page breaks with (MORE) and (CONT'D), dual dialogue and the title page all came through. One bug was found and fixed: on the title page, the contact details and the draft date (one on the left, one on the right of the same line) ran together; they now sit apart, as Final Draft lays them out.
+
+## The writing partner and Review, read line by line
+
+- **The partner** was given realistic notes: free-writing, a research note with sources, a dream, a list of open questions, scraps of dialogue and an ending, with Balinese and Icelandic names (Wayan, Ketut, Sigrún, Þórir, Pak Made). Every question was read. Changes: names and places from research notes are no longer asked about; a name after a verb ("Ask Pak Made…") is read correctly; the line it quotes for a beat is the strongest one ("The last image: …"), not a question you asked yourself; theme words no longer include names; questions come a few at a time, mixed, rather than four about one person in a row; and the questions you left yourself in a note are asked back.
+- **Review** was run on the sample story and a feature script. Two false alarms were fixed (an email shown on screen was read as past-tense action; a voicemail cue was counted as a new character), Checks and Next steps now agree on who has no profile, and a check repeated in many places folds into one line you can open.
+
+## Not covered
+
+A real device. Safari on iPadOS uses the WebKit engine tested here, but touch, the on-screen keyboard and storage limits are best confirmed by using the app for a few days.
+
+Reading handwriting is done by the device itself (Live Text), so it can only be tried on an iPhone, iPad or Mac: import a photo of a handwritten page, then select the words in it; and on iPhone or iPad, choose **Scan handwriting** from a note's menu.
