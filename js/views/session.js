@@ -258,22 +258,37 @@ export function writingCard() {
     const today = log.wordsOn(l, localISO());
     const week = log.weekWords(l);
     const streak = log.streak(l, app.settings.goal);
-    const cells = h('div.heat', { 'aria-label': 'Words written each day, the last five months' });
-    const DAYS = 7 * 21;
-    const start = new Date(); start.setDate(start.getDate() - (DAYS - 1));
+    const cells = h('div.heat', { role: 'img', 'aria-label': `Words written each day. ${fmtN(week)} this week.` });
     const max = Math.max(200, ...Object.values(l.days).map((v) => v || 0));
-    for (let i = 0; i < DAYS; i++) {
-      const day = new Date(start); day.setDate(start.getDate() + i);
-      const iso = localISO(day);
-      const w = log.wordsOn(l, iso);
-      const lv = !w ? 0 : w < max * 0.15 ? 1 : w < max * 0.4 ? 2 : w < max * 0.7 ? 3 : 4;
-      cells.append(h(`i.l${lv}`, { title: `${fmtDate(day.getTime())}: ${fmtN(w)} words` }));
-    }
+    // one column a week, today at the bottom right; as many weeks as the card has room for (up to two years)
+    let shown = 0;
+    const paint = (weeks) => {
+      if (weeks === shown) return;
+      shown = weeks;
+      const days = weeks * 7;
+      const start = new Date(); start.setDate(start.getDate() - (days - 1));
+      cells.replaceChildren();
+      for (let i = 0; i < days; i++) {
+        const day = new Date(start); day.setDate(start.getDate() + i);
+        const w = log.wordsOn(l, localISO(day));
+        const lv = !w ? 0 : w < max * 0.15 ? 1 : w < max * 0.4 ? 2 : w < max * 0.7 ? 3 : 4;
+        cells.append(h(`i.l${lv}`, { title: `${fmtDate(day.getTime())}: ${fmtN(w)} words` }));
+      }
+    };
+    paint(53);
+    const wrap = h('div.heat-wrap', cells);
+    // the weeks fill the card edge to edge: the spacing between them takes up the last few pixels
+    if (window.ResizeObserver) new ResizeObserver(([e]) => {
+      const w = e.contentRect.width; if (!(w > 0)) return;
+      const weeks = Math.max(8, Math.min(104, Math.floor((w + 3) / 12)));
+      paint(weeks);
+      cells.style.columnGap = weeks < 104 ? `${((w - weeks * 9) / (weeks - 1)).toFixed(2)}px` : '';
+    }).observe(wrap);
     const last = (l.sessions || [])[0];
     box.append(
       h('div.wc-head', h('div', h('div.k', 'Your writing'), h('div.v', `${fmtN(today)}`, h('span', ' words today'))),
         h('button.btn.sm', { onclick: () => sessionSheet(), html: icon('timer') + 'Session' })),
-      cells,
+      wrap,
       h('div.wc-foot', h('span', `${fmtN(week)} this week`), streak ? h('span', `${streak}-day streak`) : null, last ? h('span', `Last session ${fmtN(last.words)} words`) : null));
   });
   return box;

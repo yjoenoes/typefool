@@ -72,7 +72,8 @@ export default {
             h('button.btn.primary.lg', { onclick: () => newStory(), html: icon('plus') + 'New story' }),
             h('button.btn.lg', { onclick: () => app.importFlow(), html: icon('upload') + 'Import' }),
             h('button.btn.ghost.lg', { onclick: () => app.go('#/ideas'), html: icon('lightbulb') + `Ideas <span class="muted">${ideas.length || ''}</span>` }))),
-        h('div.lib-side', h('div.capture', ta, h('div.row', h('span.small.muted', 'Saved to Ideas, on this device'), h('button.btn.sm.primary', { onclick: save }, 'Save idea'))), writingCard())));
+        h('div.capture', ta, h('div.row', h('span.small.muted', `Saved to Ideas, on this ${dev}`), h('button.btn.sm.primary', { onclick: save }, 'Save idea')))),
+        writingCard());
 
       if (ideas.length) {
         const strip = h('div.ideas-strip');
@@ -109,7 +110,7 @@ export default {
           wrap.append(dg);
         }
       }
-      wrap.append(h('p.small.faint', { style: { marginTop: '34px', textAlign: 'center' } }, 'Everything is stored on this device only. Use Back up to keep a copy in Files or to move work between devices.'));
+      if (!live.length) wrap.append(h('p.small.faint', { style: { marginTop: '34px', textAlign: 'center' } }, `Everything is stored on this ${dev} only. Use Back up to keep a copy in Files or to move work between devices.`));
     }
 
     function card(p) {
