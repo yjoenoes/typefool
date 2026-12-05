@@ -72,8 +72,9 @@
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; margin: 0; }
+html { background: var(--surface); }
 body {
-  background: var(--bg); color: var(--ink); font: var(--fs)/1.45 var(--ui); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  background: var(--surface); color: var(--ink); font: var(--fs)/1.45 var(--ui); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
   overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility;
 }
 ::selection { background: var(--sel); }
@@ -89,10 +90,13 @@ a { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* ---------- app frame ---------- */
-#app { position: fixed; inset: 0; display: flex; padding: var(--safe-t) var(--safe-r) 0 var(--safe-l); }
-#rail { width: var(--rail); flex: none; background: var(--surface-2); border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 10px 0 calc(10px + var(--safe-b)); gap: 2px; z-index: 5; }
-#rail .logo { width: 40px; height: 40px; border-radius: 11px; margin: 2px 0 12px; display: grid; place-items: center; background: none; border: 0; padding: 0; }
-#rail .logo img { width: 40px; height: 40px; border-radius: 10px; box-shadow: var(--sh-1); }
+/* The frame runs to every edge of the screen: the top bar and the rail paint under the status bar, the camera
+   and the rounded corners, and only their contents keep to the safe area. */
+#app { position: fixed; inset: 0; display: flex; background: var(--surface); }
+#rail { width: calc(var(--rail) + var(--safe-l)); flex: none; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 0 0 calc(10px + var(--safe-b)) var(--safe-l); gap: 2px; z-index: 5; }
+/* The rail's top cell lines up with the top bar, so the two read as one band across the window. It stays
+   empty: on an iPad window the three window buttons sit there, in line with the toolbar, covering nothing. */
+#rail .rail-head { flex: none; align-self: stretch; height: calc(var(--top) + var(--safe-t)); margin: 0 -1px 8px calc(-1 * var(--safe-l)); border-bottom: 1px solid var(--line); background: var(--surface); }
 .nav-btn { position: relative; width: 56px; padding: 7px 0 6px; border: 0; background: none; border-radius: 12px; color: var(--ink-3); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .01em; transition: background .15s, color .15s; }
 .nav-btn .ico { width: 21px; height: 21px; }
 .nav-btn:hover { background: var(--surface-3); color: var(--ink-2); }
@@ -100,14 +104,26 @@ a { color: var(--accent); }
 .nav-btn .dot { position: absolute; top: 4px; right: 9px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--bad); color: #fff; font-size: 10px; line-height: 16px; font-weight: 700; }
 .nav-btn .dot.warn { background: var(--warn); }
 #rail .spacer { flex: 1; }
-#stage { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
-#topbar { height: var(--top); flex: none; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); z-index: 4; }
+#stage { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; background: var(--bg); }
+#topbar { height: calc(var(--top) + var(--safe-t)); flex: none; display: flex; align-items: center; gap: 10px; padding: var(--safe-t) calc(14px + var(--safe-r)) 0 14px; border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 4; }
 #topbar .proj { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 8px; border-radius: 9px; font-weight: 650; font-size: 15px; max-width: 34vw; }
 #topbar .proj:hover { background: var(--surface-3); }
 #topbar .proj .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 #topbar .proj span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #topbar .crumb { color: var(--ink-3); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#topbar .center { flex: 1; display: flex; justify-content: center; min-width: 0; }
+#topbar .center { flex: 1; display: flex; justify-content: center; align-items: center; gap: 8px; min-width: 0; }
+#topbar .center-slot:empty { display: none; }
+/* the search field in the middle of the top bar, on screens with room for it (the magnifier stands in elsewhere) */
+.top-search { display: none; align-items: center; justify-content: space-between; gap: 10px; width: 300px; min-width: 150px; flex: 0 1 300px; height: 34px; padding: 0 7px 0 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink-4); font: 500 13.5px var(--ui); cursor: text; transition: border-color .15s, background-color .15s; }
+.top-search .ph { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.top-search .ph .ico { width: 15px; height: 15px; flex: none; }
+.top-search .ph span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-search kbd { flex: none; display: none; font: 600 11px/1 var(--ui); color: var(--ink-4); border: 1px solid var(--line); border-radius: 5px; padding: 3px 5px; background: var(--surface); }
+.top-search:hover { border-color: var(--line-2); background: var(--surface); }
+.top-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (any-hover: hover) { .top-search kbd { display: block; } }
+@media (min-width: 1100px) { .top-search { display: flex; } #topbar .search-btn, #rail .rail-search { display: none; } }
+body.deep #topbar .top-search { display: none; }
 #topbar .actions { display: flex; align-items: center; gap: 4px; }
 #topbar .save-state { font-size: 12px; color: var(--ink-4); display: flex; align-items: center; gap: 5px; padding: 0 6px; white-space: nowrap; }
 #topbar .save-state .ico { width: 14px; height: 14px; }
@@ -186,7 +202,7 @@ button.chip:hover { background: var(--surface-4); }
 /* ---------- overlays ---------- */
 #overlays { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
 #overlays > * { pointer-events: auto; }
-.scrim { position: fixed; inset: 0; background: rgba(10, 14, 26, .34); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: calc(20px + var(--safe-t)) 20px calc(20px + var(--safe-b)); animation: fade .18s ease; }
+.scrim { position: fixed; inset: 0; background: rgba(10, 14, 26, .34); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: calc(20px + var(--safe-t)) calc(20px + var(--safe-r)) calc(20px + var(--safe-b)) calc(20px + var(--safe-l)); animation: fade .18s ease; }
 :root[data-theme='dark'] .scrim, :root[data-theme='midnight'] .scrim { background: rgba(0, 0, 0, .6); }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.985); } }
@@ -254,8 +270,11 @@ button.chip:hover { background: var(--surface-4); }
 
 /* ---------- library ---------- */
 .library { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
-.lib-wrap { max-width: 1160px; margin: 0 auto; padding: 34px 32px calc(60px + var(--safe-b)); }
-.lib-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 26px; }
+.lib-wrap { max-width: 1160px; margin: 0 auto; padding: 34px calc(32px + var(--safe-r)) calc(60px + var(--safe-b)) 32px; }
+.lib-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 14px; align-items: center; }
+.lib-hero + .writing-card { margin-bottom: 26px; }
+/* phones: the hero's New story button is right there, so the dashed card only shows while there are no stories */
+@media (max-width: 700px) { .projects .pcard.new:not(:only-child) { display: none; } }
 .hello h1 { margin: 0 0 6px; font-size: clamp(28px, 4vw, 40px); line-height: 1.05; letter-spacing: -.02em; font-family: var(--serif); font-weight: 700; text-wrap: balance; }
 .hello p { margin: 0 0 16px; color: var(--ink-3); font-size: 15px; max-width: 460px; }
 .capture { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--sh-1); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -274,7 +293,7 @@ button.chip:hover { background: var(--surface-4); }
 .pcard .cover::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, color-mix(in srgb, var(--pc) 92%, #000) 0%, var(--pc) 55%, color-mix(in srgb, var(--pc) 70%, #fff) 100%); }
 .pcard .cover::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 12px); }
 .pcard .cover .kind { position: relative; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .92; }
-.pcard .cover .mono { position: absolute; right: 12px; top: 6px; font: 700 54px/1 var(--mono); opacity: .2; color: #fff; }
+.pcard .cover .mono { position: absolute; right: 14px; bottom: -9px; font: 700 54px/1 var(--mono); opacity: .2; color: #fff; }
 .pcard .body { padding: 12px 14px 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .pcard h3 { margin: 0; font-size: 17px; letter-spacing: -.01em; line-height: 1.25; }
 .pcard .log { color: var(--ink-3); font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
@@ -325,9 +344,9 @@ button.chip:hover { background: var(--surface-4); }
 
 /* free-write mode */
 .freewrite { position: fixed; inset: 0; z-index: 90; background: var(--surface); display: flex; flex-direction: column; animation: fade .25s; }
-.freewrite .fw-bar { display: flex; align-items: center; gap: 12px; padding: calc(14px + var(--safe-t)) 22px 10px; color: var(--ink-3); font-size: 13px; opacity: .55; transition: opacity .3s; }
+.freewrite .fw-bar { display: flex; align-items: center; gap: 12px; padding: calc(14px + var(--safe-t)) calc(22px + var(--safe-r)) 10px calc(22px + var(--safe-l)); color: var(--ink-3); font-size: 13px; opacity: .55; transition: opacity .3s; }
 .freewrite:hover .fw-bar, .freewrite .fw-bar:focus-within { opacity: 1; }
-.freewrite .fw-body { flex: 1; overflow: auto; }
+.freewrite .fw-body { flex: 1; overflow: auto; padding: 0 var(--safe-r) 0 var(--safe-l); }
 .freewrite .prose { max-width: 700px; margin: 6vh auto 40vh; padding: 0 28px; font-size: 21px; }
 .freewrite .fw-clock { font: 600 13px var(--ui); font-variant-numeric: tabular-nums; }
 
@@ -563,12 +582,12 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
 .script-view.list-open .pane-list { display: flex !important; transform: none; }
 @media (max-width: 700px) {
   :root { --top: 48px; --list: 100%; --side: 100%; }
-  #app { flex-direction: column-reverse; padding-left: 0; padding-right: 0; }
-  #rail { width: 100%; height: calc(56px + var(--safe-b)); flex-direction: row; justify-content: space-around; padding: 0 4px var(--safe-b); border-right: 0; border-top: 1px solid var(--line); gap: 0; }
-  #rail .logo, #rail .spacer, #rail .desk-only { display: none; }
+  #app { flex-direction: column-reverse; }
+  #rail { width: 100%; height: calc(56px + var(--safe-b)); flex-direction: row; justify-content: space-around; padding: 0 calc(4px + var(--safe-r)) var(--safe-b) calc(4px + var(--safe-l)); border-right: 0; border-top: 1px solid var(--line); gap: 0; }
+  #rail .rail-head, #rail .spacer, #rail .desk-only { display: none; }
   .nav-btn { width: auto; flex: 1; padding: 6px 0 4px; font-size: 10px; border-radius: 0; background: none !important; }
   .nav-btn .dot { right: calc(50% - 20px); }
-  #topbar { padding: 0 8px; gap: 4px; }
+  #topbar { padding: var(--safe-t) calc(8px + var(--safe-r)) 0 calc(8px + var(--safe-l)); gap: 4px; }
   #topbar .proj { max-width: 46vw; font-size: 14.5px; }
   #topbar .crumb, #topbar .save-state .txt, #topbar .hide-phone { display: none; }
   .pane-list { position: absolute; inset: 0; width: 100%; transform: none; transition: none; box-shadow: none; z-index: 10; border-right: 0; }
@@ -743,13 +762,21 @@ body.deep #topbar .proj, body.deep #topbar .back-btn { pointer-events: none; opa
 #rail { transition: width .3s cubic-bezier(.2, .8, .2, 1); }
 
 /* your writing, in the Library */
-.lib-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .writing-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--sh-1); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 104px; }
 .wc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .wc-head .k { font: 750 11px var(--ui); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-4); }
 .wc-head .v { font: 700 22px/1.2 var(--ui); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .wc-head .v span { font: 500 13px var(--ui); color: var(--ink-3); }
-.heat { display: grid; grid-template-rows: repeat(7, 9px); grid-auto-flow: column; grid-auto-columns: 9px; gap: 3px; }
+.heat { display: grid; grid-template-rows: repeat(7, 9px); grid-auto-flow: column; grid-auto-columns: 9px; gap: 3px; flex: none; }
+/* the latest week sits at the right edge; older weeks fall away on the left as the card narrows */
+.heat-wrap { display: flex; justify-content: flex-end; overflow: hidden; min-width: 0; }
+/* wide screens: one band, the totals on the left, the year in the middle, Session on the right */
+@media (min-width: 901px) {
+  .writing-card { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'head heat' 'foot heat'; column-gap: 28px; row-gap: 6px; align-items: start; }
+  .writing-card .wc-head { grid-area: head; flex-direction: column; gap: 8px; }
+  .writing-card .heat-wrap { grid-area: heat; align-self: center; }
+  .writing-card .wc-foot { grid-area: foot; align-self: end; }
+}
 .heat i { display: block; border-radius: 2.5px; background: var(--surface-3); }
 .heat i.l1 { background: color-mix(in srgb, var(--spark) 35%, var(--surface-3)); }
 .heat i.l2 { background: color-mix(in srgb, var(--spark) 60%, var(--surface-3)); }
@@ -788,7 +815,9 @@ body.deep #topbar .proj, body.deep #topbar .back-btn { pointer-events: none; opa
 /* iPad portrait and two-thirds Split View: when the list slides over the page, dim the page; a tap on it closes the list */
 @keyframes tf-scrim { from { opacity: 0; } }
 @media (max-width: 900px) and (min-width: 701px) {
-  .view:not(.detail) .pane-list ~ .pane-main::after, .view.list-open .pane-list ~ .pane-main::after { content: ''; position: absolute; inset: 0; z-index: 12; background: rgba(12, 14, 20, .18); animation: tf-scrim .2s ease; cursor: pointer; }
+  .view.detail.list-open .pane-list ~ .pane-main::after { content: ''; position: absolute; inset: 0; z-index: 12; background: rgba(12, 14, 20, .18); animation: tf-scrim .2s ease; cursor: pointer; }
+  /* nothing open yet: the list and the page sit side by side, and the page's message centres in the room it has */
+  .view:not(.detail) .pane-list ~ .pane-main { padding-left: var(--list); }
 }
 /* the editor toolbar stays on one row: labels fold into icons when the column is narrow, and if even that
    won't fit, the formatting group scrolls sideways while the note's own tools stay put on the right */
@@ -813,8 +842,8 @@ body.deep #topbar .proj, body.deep #topbar .back-btn { pointer-events: none; opa
 }
 /* short landscape screens (iPhone sideways, small windows): a compact rail that scrolls */
 @media (max-height: 520px) and (min-width: 701px) {
-  #rail { overflow-y: auto; padding-top: 6px; scrollbar-width: none; }
-  #rail .logo { display: none; }
+  #rail { overflow-y: auto; padding-top: calc(6px + var(--safe-t)); scrollbar-width: none; }
+  #rail .rail-head { display: none; }
   #rail .nav-btn { padding: 6px 0; }
   #rail .nav-btn > span:not(.dot) { display: none; }
 }
@@ -832,9 +861,6 @@ body.deep #topbar .proj, body.deep #topbar .back-btn { pointer-events: none; opa
   .pane-list { visibility: hidden; transition: transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .22s; }
   .view.list-open .pane-list, .view:not(.detail) .pane-list, .script-view.list-open .pane-list { visibility: visible; transition-delay: 0s; }
 }
-/* the rail already shows the mark on tablets and the Mac: the top bar keeps just the wordmark there */
-@media (min-width: 701px) { #topbar .brandlock .mk { display: none !important; } }
-@media (min-width: 701px) and (max-height: 520px) { #topbar .brandlock .mk.mk-ink { display: block !important; } [data-theme="dark"] #topbar .brandlock .mk.mk-ink, [data-theme="midnight"] #topbar .brandlock .mk.mk-ink { display: none !important; } [data-theme="dark"] #topbar .brandlock .mk.mk-paper, [data-theme="midnight"] #topbar .brandlock .mk.mk-paper { display: block !important; } }
 
 /* ---------- the special features: Develop and the writing partner share marigold ---------- */
 .develop-btn { background: linear-gradient(135deg, var(--spark-soft), color-mix(in srgb, var(--spark-soft) 55%, var(--surface))); border: 1px solid var(--spark-line); color: var(--ink); font-weight: 650; box-shadow: none; }
@@ -899,3 +925,38 @@ body.deep #topbar .proj, body.deep #topbar .back-btn { pointer-events: none; opa
 .flag-group[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
 .flag-group .flag-items { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; padding: 8px 8px 2px; background: color-mix(in srgb, var(--surface) 60%, var(--bg)); }
 .flag-group .flag-items .flag { box-shadow: none; }
+
+/* ---------- line breaks ---------- */
+/* Headings break into even lines, and the app's own sentences don't leave a single word on their last line.
+   Never in anything you write in: there, a line must not reflow under your cursor while you type. */
+h1, h2, h3, h4, .modal-head h3, .empty h3, .section-title, .ft, .tipcard b { text-wrap: balance; }
+p, li, .small, .muted, .sub, .help, .hint, .toast, .tipcard, .banner, .save-strip, .act-detail, .scan-help, .intro-banner, .fd, .log { text-wrap: pretty; }
+.prose, .prose *, [contenteditable], [contenteditable] *, .sheet, .sheet *, textarea, input { text-wrap: wrap; }
+
+/* ---------- the edges of the screen ---------- */
+/* iPhone landscape: the right-hand pane runs to the edge; its contents keep clear of the camera and the corner */
+.pane-main > .pane-head, .pane-side > .pane-head { padding-right: calc(14px + var(--safe-r)); }
+.pane-main > .rt-toolbar { padding-right: calc(10px + var(--safe-r)); }
+.pane-main > .sc-toolbar { padding-right: calc(12px + var(--safe-r)); }
+.pane-main > .pane-body, .pane-side > .pane-body, .pane-main > .pane-foot { padding-right: var(--safe-r); }
+.desk { padding-right: calc(24px + var(--safe-r)); }
+body.deep .pane-main { padding-left: var(--safe-l); }
+/* The status bar on iPhone and iPad takes its colour from a full-width strip pinned to the top of the page
+   (Safari 26 and later ignore theme-color). This strip is invisible: its colour is clipped to text it doesn't
+   have. It follows the top bar, dims with an open sheet, and never takes a tap. */
+#statustint { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 9000; pointer-events: none; background-color: var(--surface); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#statustint.dim { background-color: color-mix(in srgb, var(--surface), rgb(10 14 26) 34%); }
+/* iPad, a Home Screen app in a narrow window: the three window buttons sit at the start of the top bar */
+@media (max-width: 700px) { html.windowed #topbar { padding-left: 84px; } }
+/* The launch intro (js/ui/intro.js): the iOS launch screen's ink and mark, then a fade to the app. The mark is
+   120 points square in the middle of the screen, as in assets/splash (build/build_splash.py). */
+#intro { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; background: #151B2C; transition: opacity .38s cubic-bezier(.4, 0, .2, 1) .06s; }
+#intro svg { width: 120px; height: 120px; display: block; transition: opacity .22s ease-in, transform .34s cubic-bezier(.4, 0, .2, 1); }
+#intro.done { opacity: 0; pointer-events: none; }
+#intro ~ #statustint { background-color: #151B2C; } /* the status bar takes the intro's ink until it's gone */
+#intro.done svg { opacity: 0; transform: scale(.94); }
+/* the page settles into place as the ink lifts, like a page change inside the app */
+html.intro-out #view > .view { animation: tf-vt-in .42s cubic-bezier(.2, .8, .2, 1) .06s backwards; }
+/* Reduce Motion: a plain cross-fade, nothing moves */
+@media (prefers-reduced-motion: reduce) { #intro { transition: opacity .2s ease !important; } #intro.done svg { transform: none; } }
+@media print { #statustint, #intro { display: none; } }
