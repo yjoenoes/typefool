@@ -38,6 +38,8 @@ A frame lasts about 17 ms, so typing keeps up with the screen at normal speed. M
 - **Broken and hostile files.** 18 files were tried: truncated, random bytes, empty, wrong format, damaged backups, fake PDFs, a 5 MB text file, and HTML, Markdown and .fdx with code hidden in them. Each one ends in a clear message or a clean import, and nothing hidden in them ran.
 - **Offline.** With the server switched off, the installed app started, opened a story, read a 135-page PDF and exported a .fdx.
 - **Screens.** Every section was checked on iPad 11″ and 13″ in both orientations, at iPad Split View widths of a half, a third and two thirds, on iPhone in both orientations, on iPhone SE and on Mac. Nothing scrolls sideways or overflows. Touch targets are at least 28 points, and small chips have larger invisible tap areas.
+- **The edges of the screen.** With an iPhone's status bar, camera, rounded corners and home bar simulated, the top bar and the side bar run to the edges of the screen in every theme, and their contents stay clear of the camera and the corners. The strip iOS takes the status bar's colour from matches the top bar in all four themes and darkens while a sheet is open. In an iPad window, the side bar's empty top cell lines up with the top bar, where the window buttons sit; in a narrow window, the top bar's contents move along to make room for them.
+- **The launch intro.** Its first frame matches the iOS launch screen for an iPhone 15 Pro Max and for 11″ and 13″ iPads, in both orientations: the same colour, and the mark at the same size and place, differing only in the smoothing of its edges. It fades once the first page is drawn, about a third of a second after the app starts, and with Reduce Motion on it's a plain cross-fade.
 
 ## In Final Draft
 
@@ -50,6 +52,6 @@ Three exported `.fdx` files were opened in Final Draft 12 on a Mac: the sample s
 
 ## Not covered
 
-A real device. Safari on iPadOS uses the WebKit engine tested here, but touch, the on-screen keyboard and storage limits are best confirmed by using the app for a few days.
+A real device. Safari on iPadOS uses the WebKit engine tested here, but touch, the on-screen keyboard and storage limits are best confirmed by using the app for a few days. The same goes for the status bar's colour, the launch screen and the iPad's window buttons, which only iOS draws.
 
 Reading handwriting is done by the device itself (Live Text), so it can only be tried on an iPhone, iPad or Mac: import a photo of a handwritten page, then select the words in it; and on iPhone or iPad, choose **Scan handwriting** from a note's menu.

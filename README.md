@@ -23,6 +23,8 @@ Other free options that work the same way: drag the folder onto **app.netlify.co
 
 **Mac.** In Safari choose **File → Add to Dock**. In Chrome or Edge use the install icon in the address bar.
 
+Updates arrive by themselves the next time you open the app online. The icon and the launch screen are the exception: iOS copies them when you add the app, so a new icon only shows after you add it again. Back up first (**Back up** on the library screen): deleting a Home Screen app also deletes the work stored in it. Then delete the app, add it again, and import the backup.
+
 Settings → Storage & backup shows whether your work is protected and ready for offline use.
 
 ## Your work, and moving it between devices
@@ -66,4 +68,4 @@ Spelling underlines use your device's own dictionary. A script imported from PDF
 
 Courier Prime by Alan Dague-Greene (SIL Open Font License 1.1, `assets/fonts/OFL-CourierPrime.txt`). Lucide icons (ISC, `assets/LICENSE-lucide.txt`). WordNet 3.1 © Princeton University (`assets/LICENSE-wordnet.txt`). PDF.js by Mozilla (Apache License 2.0, `assets/vendor/pdfjs/LICENSE-pdfjs.txt`). Final Draft is a trademark of its owner; Type Fool is independent and reads and writes the open `.fdx` format.
 
-The `brand` folder holds the logo and wordmark options as SVG files (A1, the slab *f* on ink with its gold bar joined, is the app icon). It isn't needed to run the app.
+The `brand` folder holds the logo and wordmark options as SVG files (A1, the slab *f* on ink with its gold bar joined, is the app icon). It isn't needed to run the app. The launch screens in `assets/splash` are drawn from the app icon's mark; iOS reads them when the app is added to the Home Screen.
