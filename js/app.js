@@ -1,5 +1,6 @@
 // Type Fool entry point: registers the views, dialogs, palette and app-wide helpers, then starts.
 import { installTips } from './ui/tips.js';
+import { installFrame } from './ui/frame.js';
 import { boot, registerView, saveSettings, setPalette } from './main.js';
 import { h } from './core/util.js';
 import { modal, toast } from './ui/ui.js';
@@ -73,6 +74,7 @@ boot((app) => {
   installDialogs(app);
   installSessions(app);
   installTips();
+  installFrame();
   app.sessionSheet = sessionSheet;
   setPalette((mode) => openPaletteUI(app, mode));
   registerView('library', library);

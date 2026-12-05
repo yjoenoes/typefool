@@ -1,4 +1,6 @@
 // Type Fool — app shell: state, routing, autosave, continuity, rail and top bar.
+import { refreshStatusBar } from './ui/frame.js';
+import { endIntro } from './ui/intro.js';
 import { noteEdit, editArea } from './core/activity.js';
 import { h, $, emitter, debounce, writeDebounce, flushWrites, uid, isIOS, isStandalone, modKey, MOD, fmtDate, relTime, localISO, idle } from './core/util.js';
 import * as db from './core/db.js';
@@ -50,8 +52,7 @@ export function applyTheme() {
   document.documentElement.dataset.paper = s.paper === 'white' ? 'white' : 'auto';
   document.documentElement.style.setProperty('--prose-size', s.proseSize + 'px');
   document.documentElement.style.setProperty('--prose-font', s.proseFont === 'sans' ? 'var(--ui)' : s.proseFont === 'mono' ? 'var(--mono)' : 'var(--serif)');
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = { dark: '#161A24', midnight: '#0B0C10', paper: '#FBF9F4' }[theme] || '#FFFFFF';
+  refreshStatusBar(); // the status bar and theme-color follow the top bar
   try { localStorage.setItem('tf-theme', theme); } catch {}
 }
 mq.addEventListener?.('change', () => app.settings.theme === 'system' && applyTheme());
@@ -443,8 +444,7 @@ function renderRail() {
   const rail = $('#rail');
   rail.innerHTML = '';
   const r = app.route;
-  const logo = h('button.logo', { title: 'Library', 'aria-label': 'Library', onclick: () => go('#/') }, h('img.mk.mk-ink', { src: 'assets/icons/mark-ink.svg', alt: '' }), h('img.mk.mk-paper', { src: 'assets/icons/mark-paper.svg', alt: '' }));
-  rail.append(logo);
+  rail.append(h('div.rail-head', { 'aria-hidden': 'true' })); // lines up with the top bar; see app.css
   const inProject = r.name === 'project' && app.project && app.project.id !== INBOX_ID;
   if (r.name === 'library' || !inProject) {
     rail.append(navBtn('house', 'Library', r.name === 'library', () => go('#/')));
@@ -462,7 +462,7 @@ function renderRail() {
   }
   rail.append(h('div.spacer'));
   if (inProject) rail.append(navBtn('lightbulb', 'Ideas', false, () => go('#/ideas'), 'desk-only'));
-  rail.append(navBtn('search', 'Search', false, () => openPalette(), 'desk-only'));
+  rail.append(navBtn('search', 'Search', false, () => openPalette(), 'desk-only.rail-search')); // hidden where the top bar has its search field
   const cur = document.documentElement.dataset.theme;
   const ap = navBtn({ dark: 'moon', midnight: 'lightbulb', paper: 'feather' }[cur] || 'sun', 'Theme', false, () => app.appearanceMenu(ap), 'desk-only');
   rail.append(ap);
@@ -505,18 +505,23 @@ function renderFlagsPill(pill) {
 }
 let topChip = null;
 function chip() { if (topChip && topChip._off) topChip._off(); topChip = sessionChip(); return topChip; }
+// The search field in the middle of the top bar, where there's room (css: .top-search); it opens the same
+// search as ⌘K and the magnifier, which it stands in for.
+const searchField = () => h('button.top-search', { type: 'button', title: `Search (${MOD}K)`, onclick: () => openPalette() },
+  h('span.ph', { html: icon('search') + '<span>Search, or type a command</span>' }), h('kbd', MOD === '⌘' ? '⌘K' : 'Ctrl K'));
+
 function renderTopbar() {
   const bar = $('#topbar');
   bar.innerHTML = '';
   const r = app.route;
-  centerSlot = h('div.center');
+  centerSlot = h('div.center-slot');
+  const center = h('div.center', searchField(), centerSlot);
   extraSlot = h('div.actions');
   saveStateEl = h('div.save-state');
   if (r.name === 'library') {
-    bar.append(h('div.row', h('span.brandlock', h('img.mk.mk-ink', { src: 'assets/icons/mark-ink.svg', alt: '' }), h('img.mk.mk-paper', { src: 'assets/icons/mark-paper.svg', alt: '' }), h('span.wordmark', { role: 'img', 'aria-label': APP_NAME }))), centerSlot, extraSlot,
+    bar.append(h('div.row', h('span.brandlock', h('img.mk.mk-ink', { src: 'assets/icons/mark-ink.svg', alt: '' }), h('img.mk.mk-paper', { src: 'assets/icons/mark-paper.svg', alt: '' }), h('span.wordmark', { role: 'img', 'aria-label': APP_NAME }))), center, extraSlot,
       h('div.actions', chip(),
-        h('button.btn.ghost.sm', { onclick: () => app.importFlow(), html: icon('upload') + '<span class="hide-phone">Import</span>' }),
-        h('button.btn.ghost.icon.sm', { title: `Search (${MOD}K)`, onclick: () => openPalette(), html: icon('search') }),
+        h('button.btn.ghost.icon.sm.search-btn', { title: `Search (${MOD}K)`, onclick: () => openPalette(), html: icon('search') }),
       ));
     return;
   }
@@ -526,14 +531,14 @@ function renderTopbar() {
   const projBtn = h('button.proj', { html: `<i class="swatch" style="background:var(--c-${p.color || 'blue'})"></i><span>${isInbox ? 'Ideas' : esc2(p.title)}</span>` + icon('chevron-down', 'sm') });
   projBtn.addEventListener('click', () => projectMenu(projBtn));
   const back = h('button.btn.ghost.icon.sm.back-btn', { 'aria-label': 'Back', html: icon('chevron-left'), onclick: () => app.bus.emit('back') });
-  bar.append(back, projBtn, h('span.crumb', ''), centerSlot);
+  bar.append(back, projBtn, h('span.crumb', ''), center);
   const actions = h('div.actions');
   actions.append(extraSlot, chip(), saveStateEl);
   if (!isInbox) {
     const pill = h('button#flags-pill', { onclick: () => app.open('review') });
     renderFlagsPill(pill);
     actions.append(pill);
-    actions.append(h('button.btn.ghost.icon.sm.hide-phone', { title: `Search (${MOD}K)`, onclick: () => openPalette(), html: icon('search') }));
+    actions.append(h('button.btn.ghost.icon.sm.hide-phone.search-btn', { title: `Search (${MOD}K)`, onclick: () => openPalette(), html: icon('search') }));
     const ex = h('button.btn.ghost.icon.sm', { title: 'Export & share', html: icon('share') });
     ex.addEventListener('click', () => app.dialogs.exportDialog());
     actions.append(ex);
@@ -614,14 +619,16 @@ export async function boot(register) {
   try { await refreshProjects(); }
   catch (e) {
     console.error(e);
+    endIntro();
     $('#view').append(h('div.empty', h('div.art', { html: icon('hard-drive') }), h('h3', 'Storage is unavailable'), h('p', 'Type Fool keeps your work on this device, but the browser refused storage. If you are in a private window, open Type Fool in a normal window or from your Home Screen.')));
     return;
   }
   if (!location.hash || location.hash === '#') history.replaceState(null, '', '#/');
   await route();
+  const shown = endIntro(); // the first page is drawn: the intro fades to it
   registerSW();
   window.addEventListener('beforeunload', (e) => { if (app.dirty) { app.save(); } });
-  if (!app.settings.seenWelcome) setTimeout(() => app.dialogs.welcome(), 350);
+  if (!app.settings.seenWelcome) shown.then(() => setTimeout(() => app.dialogs.welcome(), 200));
 }
 
 export { db, KINDS, COLORS };

@@ -54,7 +54,7 @@ export function settings(app, initialTab) {
       partner.innerHTML = '';
       partner.append(h('div.row', { style: { alignItems: 'flex-start', gap: '12px' } }, h('span.partner-ico', { html: icon('message-circle-question') }), h('div.grow',
         h('div', { style: { fontWeight: 700 } }, 'Writing partner'),
-        h('div.small.muted', 'Asks questions grounded in your notes, a few at a time: who’s still unnamed, what someone wants, what two people are to each other, what a place feels like, how it ends, and the questions you left yourself. Your answers go into the section and, dated, back into the note. It works offline and never writes for you.')),
+        h('div.small.muted', 'Asks questions grounded in your notes, a few at a time: who’s still unnamed, what someone wants, what two people are to each other, what a place feels like, how it ends, and the questions you left yourself. Your answers go into the section, and back into the note with the date. It works offline and never writes for you.')),
         h('input.switch', { type: 'checkbox', checked: s.partner !== false || null, 'aria-label': 'Writing partner', onchange: (e) => { s.partner = e.target.checked; save(); drawPartner(); } })));
       if (s.partner !== false) partner.append(h('div', { style: { marginTop: '10px' } }, switchRow('Ask when I open a section', 'The first time a section has something new to ask. Otherwise questions wait behind the Questions button.', s.partnerAuto !== false, (v) => { s.partnerAuto = v; save(); })));
     };
