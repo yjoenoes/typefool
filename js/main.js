@@ -462,7 +462,7 @@ function renderRail() {
   }
   rail.append(h('div.spacer'));
   if (inProject) rail.append(navBtn('lightbulb', 'Ideas', false, () => go('#/ideas'), 'desk-only'));
-  rail.append(navBtn('search', 'Search', false, () => openPalette(), 'desk-only.rail-search')); // hidden where the top bar has its search field
+  rail.append(navBtn('search', 'Search', false, () => openPalette(), 'desk-only'));
   const cur = document.documentElement.dataset.theme;
   const ap = navBtn({ dark: 'moon', midnight: 'lightbulb', paper: 'feather' }[cur] || 'sun', 'Theme', false, () => app.appearanceMenu(ap), 'desk-only');
   rail.append(ap);
@@ -505,22 +505,20 @@ function renderFlagsPill(pill) {
 }
 let topChip = null;
 function chip() { if (topChip && topChip._off) topChip._off(); topChip = sessionChip(); return topChip; }
-// The search field in the middle of the top bar, where there's room (css: .top-search); it opens the same
-// search as ⌘K and the magnifier, which it stands in for.
-const searchField = () => h('button.top-search', { type: 'button', title: `Search (${MOD}K)`, onclick: () => openPalette() },
-  h('span.ph', { html: icon('search') + '<span>Search, or type a command</span>' }), h('kbd', MOD === '⌘' ? '⌘K' : 'Ctrl K'));
-
 function renderTopbar() {
   const bar = $('#topbar');
   bar.innerHTML = '';
   const r = app.route;
   centerSlot = h('div.center-slot');
-  const center = h('div.center', searchField(), centerSlot);
+  const center = h('div.center', centerSlot);
+  bar.classList.toggle('lib', r.name === 'library');
   extraSlot = h('div.actions');
   saveStateEl = h('div.save-state');
   if (r.name === 'library') {
-    bar.append(h('div.row', h('span.brandlock', h('img.mk.mk-ink', { src: 'assets/icons/mark-ink.svg', alt: '' }), h('img.mk.mk-paper', { src: 'assets/icons/mark-paper.svg', alt: '' }), h('span.wordmark', { role: 'img', 'aria-label': APP_NAME }))), center, extraSlot,
-      h('div.actions', chip(),
+    // the name sits in the middle of the bar (css: #topbar.lib); the timer and search on the right
+    bar.append(h('div.tb-start'),
+      h('span.brandlock', h('img.mk.mk-ink', { src: 'assets/icons/mark-ink.svg', alt: '' }), h('img.mk.mk-paper', { src: 'assets/icons/mark-paper.svg', alt: '' }), h('span.wordmark', { role: 'img', 'aria-label': APP_NAME })),
+      h('div.actions', extraSlot, chip(),
         h('button.btn.ghost.icon.sm.search-btn', { title: `Search (${MOD}K)`, onclick: () => openPalette(), html: icon('search') }),
       ));
     return;
