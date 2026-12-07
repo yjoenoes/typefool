@@ -32,7 +32,7 @@
   --sh-3: 0 24px 70px rgba(12, 16, 30, .22), 0 6px 18px rgba(12, 16, 30, .10);
   --sh-page: 0 1px 3px rgba(12, 16, 30, .10), 0 8px 28px rgba(12, 16, 30, .07);
   --r-s: 7px; --r: 10px; --r-l: 14px; --r-xl: 20px;
-  --rail: 68px; --list: 300px; --side: 320px; --top: 52px;
+  --rail: 68px; --list: 300px; --side: 320px; --top: 68px; /* the top bar as tall as the rail is wide */
   --fs: 14px; --sfs: 16px;
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
   --c-red: #DF5A48; --c-orange: #E58A3C; --c-yellow: #D8A933; --c-green: #4E9F6A; --c-teal: #2C969A; --c-blue: #4A72D6; --c-purple: #8662C4; --c-pink: #D0618F; --c-grey: #8A90A0;
@@ -93,9 +93,10 @@ a { color: var(--accent); }
 /* The frame runs to every edge of the screen: the top bar and the rail paint under the status bar, the camera
    and the rounded corners, and only their contents keep to the safe area. */
 #app { position: fixed; inset: 0; display: flex; background: var(--surface); }
-#rail { width: calc(var(--rail) + var(--safe-l)); flex: none; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 0 0 calc(10px + var(--safe-b)) var(--safe-l); gap: 2px; z-index: 5; }
-/* The rail's top cell lines up with the top bar, so the two read as one band across the window. It stays
-   empty: on an iPad window the three window buttons sit there, in line with the toolbar, covering nothing. */
+#rail { width: calc(var(--rail) + var(--safe-l)); flex: none; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 0 0 calc(10px + var(--safe-b)) var(--safe-l); gap: 2px; z-index: 5; overflow-y: auto; scrollbar-width: none; }
+#rail::-webkit-scrollbar { display: none; }
+/* The rail's top cell is the top bar's height, so the two read as one band across the window. It stays empty:
+   on an iPad window the three window buttons sit there, in line with the toolbar, covering nothing. */
 #rail .rail-head { flex: none; align-self: stretch; height: calc(var(--top) + var(--safe-t)); margin: 0 -1px 8px calc(-1 * var(--safe-l)); border-bottom: 1px solid var(--line); background: var(--surface); }
 .nav-btn { position: relative; width: 56px; padding: 7px 0 6px; border: 0; background: none; border-radius: 12px; color: var(--ink-3); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .01em; transition: background .15s, color .15s; }
 .nav-btn .ico { width: 21px; height: 21px; }
@@ -113,17 +114,6 @@ a { color: var(--accent); }
 #topbar .crumb { color: var(--ink-3); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #topbar .center { flex: 1; display: flex; justify-content: center; align-items: center; gap: 8px; min-width: 0; }
 #topbar .center-slot:empty { display: none; }
-/* the search field in the middle of the top bar, on screens with room for it (the magnifier stands in elsewhere) */
-.top-search { display: none; align-items: center; justify-content: space-between; gap: 10px; width: 300px; min-width: 150px; flex: 0 1 300px; height: 34px; padding: 0 7px 0 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink-4); font: 500 13.5px var(--ui); cursor: text; transition: border-color .15s, background-color .15s; }
-.top-search .ph { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.top-search .ph .ico { width: 15px; height: 15px; flex: none; }
-.top-search .ph span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.top-search kbd { flex: none; display: none; font: 600 11px/1 var(--ui); color: var(--ink-4); border: 1px solid var(--line); border-radius: 5px; padding: 3px 5px; background: var(--surface); }
-.top-search:hover { border-color: var(--line-2); background: var(--surface); }
-.top-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-@media (any-hover: hover) { .top-search kbd { display: block; } }
-@media (min-width: 1100px) { .top-search { display: flex; } #topbar .search-btn, #rail .rail-search { display: none; } }
-body.deep #topbar .top-search { display: none; }
 #topbar .actions { display: flex; align-items: center; gap: 4px; }
 #topbar .save-state { font-size: 12px; color: var(--ink-4); display: flex; align-items: center; gap: 5px; padding: 0 6px; white-space: nowrap; }
 #topbar .save-state .ico { width: 14px; height: 14px; }
@@ -842,9 +832,11 @@ body.deep #topbar .proj, body.deep #topbar .back-btn { pointer-events: none; opa
 }
 /* short landscape screens (iPhone sideways, small windows): a compact rail that scrolls */
 @media (max-height: 520px) and (min-width: 701px) {
-  #rail { overflow-y: auto; padding-top: calc(6px + var(--safe-t)); scrollbar-width: none; }
+  :root { --top: 52px; }
+  /* the first button sits in the top bar's row, centred on the same line as the bar's contents */
+  #rail { padding-top: calc(var(--safe-t) + (var(--top) - 36px) / 2); }
   #rail .rail-head { display: none; }
-  #rail .nav-btn { padding: 6px 0; }
+  #rail .nav-btn { height: 36px; padding: 0; justify-content: center; }
   #rail .nav-btn > span:not(.dot) { display: none; }
 }
 /* the narrowest windows (Slide Over, iPhone SE, a third of an iPad): tab labels fit */
@@ -933,6 +925,24 @@ h1, h2, h3, h4, .modal-head h3, .empty h3, .section-title, .ft, .tipcard b { tex
 p, li, .small, .muted, .sub, .help, .hint, .toast, .tipcard, .banner, .save-strip, .act-detail, .scan-help, .intro-banner, .fd, .log { text-wrap: pretty; }
 .prose, .prose *, [contenteditable], [contenteditable] *, .sheet, .sheet *, textarea, input { text-wrap: wrap; }
 
+/* ---------- the frame: the top bar and side bar as one ---------- */
+/* On iPad and the Mac the top bar and the side bar are one surface, with no line between them; a single hairline,
+   rounded at its inner corner, marks where the frame meets the page. On iPad the top bar's contents sit a touch
+   below its middle, clear of the status bar. iPhone upright keeps its own layout. */
+@media (min-width: 701px) {
+  #stage { background: var(--surface); }
+  #rail { border-right: 0; }
+  #rail .rail-head { border-bottom: 0; margin-right: 0; }
+  #topbar { border-bottom: 0; padding-top: calc(var(--safe-t) + min(var(--safe-t), 4px)); }
+  #view { background: var(--bg); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-top-left-radius: 14px; }
+  body.deep #view { border-left: 0; border-top-left-radius: 0; }
+}
+/* the library's top bar: the name in the middle; the timer and search on the right */
+#topbar.lib { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+#topbar.lib .brandlock { justify-self: center; }
+#topbar.lib > .actions { justify-self: end; }
+@media (max-width: 700px) { #topbar.lib { display: flex; } #topbar.lib .tb-start { display: none; } #topbar.lib > .actions { margin-left: auto; } }
+
 /* ---------- the edges of the screen ---------- */
 /* iPhone landscape: the right-hand pane runs to the edge; its contents keep clear of the camera and the corner */
 .pane-main > .pane-head, .pane-side > .pane-head { padding-right: calc(14px + var(--safe-r)); }
@@ -948,15 +958,15 @@ body.deep .pane-main { padding-left: var(--safe-l); }
 #statustint.dim { background-color: color-mix(in srgb, var(--surface), rgb(10 14 26) 34%); }
 /* iPad, a Home Screen app in a narrow window: the three window buttons sit at the start of the top bar */
 @media (max-width: 700px) { html.windowed #topbar { padding-left: 84px; } }
-/* The launch intro (js/ui/intro.js): the iOS launch screen's ink and mark, then a fade to the app. The mark is
-   120 points square in the middle of the screen, as in assets/splash (build/build_splash.py). */
-#intro { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; background: #151B2C; transition: opacity .38s cubic-bezier(.4, 0, .2, 1) .06s; }
-#intro svg { width: 120px; height: 120px; display: block; transition: opacity .22s ease-in, transform .34s cubic-bezier(.4, 0, .2, 1); }
+/* The launch intro (js/ui/intro.js): ink over the whole screen with the app icon in the middle, 120 points
+   square, exactly as in the iOS launch screens (assets/splash, build/build_splash.py). It fades in one movement:
+   the intro alone, on its own layer from the start, over a page that's already drawn and doesn't move.
+   The shadow carries the ink well past the edges, so nothing shows round them while the phone turns. */
+#intro { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; background: #151B2C; box-shadow: 0 0 0 100vmax #151B2C; will-change: opacity; transform: translateZ(0); transition: opacity .6s cubic-bezier(.4, 0, .2, 1); }
+#intro svg { width: 120px; height: 120px; display: block; }
 #intro.done { opacity: 0; pointer-events: none; }
+html:has(> body > #intro) { background: #151B2C; } /* and behind it, while it's up */
 #intro ~ #statustint { background-color: #151B2C; } /* the status bar takes the intro's ink until it's gone */
-#intro.done svg { opacity: 0; transform: scale(.94); }
-/* the page settles into place as the ink lifts, like a page change inside the app */
-html.intro-out #view > .view { animation: tf-vt-in .42s cubic-bezier(.2, .8, .2, 1) .06s backwards; }
-/* Reduce Motion: a plain cross-fade, nothing moves */
-@media (prefers-reduced-motion: reduce) { #intro { transition: opacity .2s ease !important; } #intro.done svg { transform: none; } }
+/* Reduce Motion: a quicker fade */
+@media (prefers-reduced-motion: reduce) { #intro { transition: opacity .2s ease !important; } }
 @media print { #statustint, #intro { display: none; } }
