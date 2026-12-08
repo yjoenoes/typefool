@@ -106,7 +106,7 @@ a { color: var(--accent); }
 .nav-btn .dot.warn { background: var(--warn); }
 #rail .spacer { flex: 1; }
 #stage { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; background: var(--bg); }
-#topbar { height: calc(var(--top) + var(--safe-t)); flex: none; display: flex; align-items: center; gap: 10px; padding: var(--safe-t) calc(14px + var(--safe-r)) 0 14px; border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 4; }
+#topbar { height: calc(var(--top) + var(--safe-t)); flex: none; display: flex; align-items: center; gap: 10px; padding: var(--safe-t) calc(14px + var(--safe-r)) 0 14px; border-bottom: 1px solid var(--line); background: var(--surface); position: relative; z-index: 4; }
 #topbar .proj { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 8px; border-radius: 9px; font-weight: 650; font-size: 15px; max-width: 34vw; }
 #topbar .proj:hover { background: var(--surface-3); }
 #topbar .proj .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
@@ -943,7 +943,14 @@ html.resizing *, html.resizing *::before, html.resizing *::after { transition: n
 #topbar.lib { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 #topbar.lib .brandlock { justify-self: center; }
 #topbar.lib > .actions { justify-self: end; }
-@media (max-width: 700px) { #topbar.lib { display: flex; } #topbar.lib .tb-start { display: none; } #topbar.lib > .actions { margin-left: auto; } }
+/* On phones too the name sits in the middle of the screen; in a narrow iPad window the top bar makes room for the
+   window buttons on the left (84px against 8px on the right), so the name moves back by half the difference. */
+@media (max-width: 700px) { html.windowed #topbar.lib .brandlock { transform: translateX(-38px); } }
+/* The timer and the magnifier side by side: the eye lines up their circles, which sit in different places in
+   their drawings (the stopwatch's lower, under its button; the magnifier's up and to the left, above its
+   handle). Each is moved so its circle sits in the middle of its button: same size, same line. */
+#topbar .session-chip:not(.on) > .ico { transform: translateY(-8.333%); }
+#topbar .search-btn > .ico, #rail .rail-search > .ico { transform: translate(4.167%, 4.167%); }
 
 /* ---------- the edges of the screen ---------- */
 /* iPhone landscape: the right-hand pane runs to the edge; its contents keep clear of the camera and the corner */
