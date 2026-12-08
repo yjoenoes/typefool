@@ -7,7 +7,7 @@ import { menu, prompt, confirm, toast, modal, foot } from '../ui/ui.js';
 import * as db from '../core/db.js';
 import { deviceName } from '../transfer.js';
 import { writingCard } from './session.js';
-import { addWords } from '../core/writinglog.js';
+import { addWords, addFlow } from '../core/writinglog.js';
 
 export default {
   mount(app, host) {
@@ -56,7 +56,7 @@ export default {
         inbox.notes.unshift(n);
         inbox.updated = Date.now();
         await db.saveProject(inbox);
-        addWords(n.words);
+        addWords(n.words); addFlow(n.words, 0);
         ta.value = '';
         toast('Idea saved to Ideas');
         render();

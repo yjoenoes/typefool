@@ -157,7 +157,7 @@ export default {
       if (editor) { editor.destroy(); editor = null; }
       mainPane.innerHTML = '';
       if (!current) {
-        mainPane.append(emptyState({ icon: isInbox ? 'lightbulb' : 'notebook-pen', title: isInbox ? 'Your ideas, all in one place' : 'Write freely, then develop it', text: isInbox ? 'Ideas live here until they become stories. Promote any idea into a new story when it’s ready.' : 'Free-write here, or paste in something from Notes or Evernote. When there’s something in it, press Develop: Type Fool suggests where each passage belongs, and the writing partner asks what it leaves open.', actions: [h('button.btn.primary', { onclick: () => createNote(), html: icon('plus') + 'New note' }), h('button.btn', { onclick: () => importNotes(), html: icon('upload') + 'Import notes' })] }));
+        mainPane.append(emptyState({ icon: isInbox ? 'lightbulb' : 'notebook-pen', title: isInbox ? 'Your ideas, all in one place' : 'Write freely, then develop it', text: isInbox ? 'Ideas live here until they become stories. When one’s ready, turn it into a new story or move it into one you’re writing (the ••• menu on the note), and Develop it there.' : 'Free-write here, or paste in something from Notes or Evernote. When there’s something in it, press Develop: Type Fool suggests where each passage belongs, and the writing partner asks what it leaves open.', actions: [h('button.btn.primary', { onclick: () => createNote(), html: icon('plus') + 'New note' }), h('button.btn', { onclick: () => importNotes(), html: icon('upload') + 'Import notes' })] }));
         app.setTopbar({ crumb: '' });
         return;
       }
