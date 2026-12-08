@@ -598,9 +598,13 @@ function registerSW() {
       toast('A new version of Type Fool is ready.', { action: 'Restart', timeout: 30000, onAction: async () => { await app.save(); w.postMessage('skipWaiting'); } });
     };
     if (reg.waiting && navigator.serviceWorker.controller) notify(reg.waiting);
+    // Only an update that replaces a running version gets the notice, so decide when it's found: Safari can pass
+    // on the first install's 'installed' after that worker has already taken the page over, which made a brand-new
+    // install announce "a new version".
     reg.addEventListener('updatefound', () => {
       const nw = reg.installing;
-      nw && nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) notify(nw); });
+      if (!nw || !navigator.serviceWorker.controller) return;
+      nw.addEventListener('statechange', () => { if (nw.state === 'installed') notify(nw); });
     });
     setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
   }).catch((e) => console.warn('SW', e));
