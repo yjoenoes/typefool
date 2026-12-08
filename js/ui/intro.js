@@ -22,7 +22,9 @@ export function endIntro() {
       intro.classList.add('done');
       setTimeout(() => {
         intro.remove();
-        refreshStatusBar(); // the status bar took the intro's ink: let iOS look again
+        refreshStatusBar(); // the status bar took the intro's ink: let iOS look again,
+        setTimeout(refreshStatusBar, 800); // and again, as the first look after a fresh install can miss
+        setTimeout(refreshStatusBar, 2500);
         resolve();
       }, (calm ? 200 : FADE) + 60);
     }, Math.max(0, HOLD - performance.now()));

@@ -44,8 +44,13 @@ export function installFrame() {
   if (overlays) new MutationObserver(() => refreshStatusBar()).observe(overlays, { childList: true });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { placeWindowButtons(); refreshStatusBar(); } });
   addEventListener('pageshow', () => refreshStatusBar());
+  // While the size changes (a phone turning, a window resizing) nothing animates, so the new layout lands in one
+  // step; once it settles, the window-button check runs and iOS is asked to recolour the status bar.
   let t = 0;
-  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(placeWindowButtons, 120); });
+  const root = document.documentElement;
+  const onResize = () => { root.classList.add('resizing'); clearTimeout(t); t = setTimeout(() => { root.classList.remove('resizing'); placeWindowButtons(); refreshStatusBar(); }, 450); };
+  addEventListener('resize', onResize);
+  addEventListener('orientationchange', onResize);
   placeWindowButtons();
   refreshStatusBar();
 }
