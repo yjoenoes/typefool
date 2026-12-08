@@ -972,7 +972,9 @@ body.deep .pane-main { padding-left: var(--safe-l); }
    the intro alone, on its own layer from the start, over a page that's already drawn and doesn't move.
    The shadow carries the ink well past the edges, so nothing shows round them while the phone turns. */
 #intro { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; background: #151B2C; box-shadow: 0 0 0 100vmax #151B2C; will-change: opacity; transform: translateZ(0); transition: opacity .6s cubic-bezier(.4, 0, .2, 1); }
-#intro svg { width: 120px; height: 120px; display: block; }
+/* 1.5% of the screen's height above the middle, where it reads as centred (a bottom margin of twice that, inside the
+   centring); the launch images (build/build_splash.py) put it in the same place */
+#intro svg { width: 120px; height: 120px; display: block; margin-bottom: 3vh; }
 #intro.done { opacity: 0; pointer-events: none; }
 html:has(> body > #intro) { background: #151B2C; } /* and behind it, while it's up */
 #intro ~ #statustint { background-color: #151B2C; } /* the status bar takes the intro's ink until it's gone */
