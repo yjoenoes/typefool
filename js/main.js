@@ -462,7 +462,7 @@ function renderRail() {
   }
   rail.append(h('div.spacer'));
   if (inProject) rail.append(navBtn('lightbulb', 'Ideas', false, () => go('#/ideas'), 'desk-only'));
-  rail.append(navBtn('search', 'Search', false, () => openPalette(), 'desk-only'));
+  rail.append(navBtn('search', 'Search', false, () => openPalette(), 'desk-only.rail-search'));
   const cur = document.documentElement.dataset.theme;
   const ap = navBtn({ dark: 'moon', midnight: 'lightbulb', paper: 'feather' }[cur] || 'sun', 'Theme', false, () => app.appearanceMenu(ap), 'desk-only');
   rail.append(ap);
@@ -517,7 +517,7 @@ function renderTopbar() {
   if (r.name === 'library') {
     // the name sits in the middle of the bar (css: #topbar.lib); the timer and search on the right
     bar.append(h('div.tb-start'),
-      h('span.brandlock', h('img.mk.mk-ink', { src: 'assets/icons/mark-ink.svg', alt: '' }), h('img.mk.mk-paper', { src: 'assets/icons/mark-paper.svg', alt: '' }), h('span.wordmark', { role: 'img', 'aria-label': APP_NAME })),
+      h('span.brandlock', h('img.mk', { src: 'assets/icons/mark-ink.svg', alt: '' }), h('span.wordmark', { role: 'img', 'aria-label': APP_NAME })),
       h('div.actions', extraSlot, chip(),
         h('button.btn.ghost.icon.sm.search-btn', { title: `Search (${MOD}K)`, onclick: () => openPalette(), html: icon('search') }),
       ));
