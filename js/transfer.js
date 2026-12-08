@@ -1,5 +1,6 @@
 // Getting work in and out: export & share, import, backups. Everything is produced on this device.
 import { logEvent } from './core/activity.js';
+import { exportLog, mergeLog } from './core/writinglog.js';
 import { h, esc, uid, fmtDate, localISO, safeName, deliverFile, pickFiles, readFile, sanitize, plain, wordCount, isIOS, canShareFiles, defaultDeviceName, relTime } from './core/util.js';
 import { stripTags } from './core/text.js';
 import { newProject, migrate, INBOX_ID, paraText, scenesOf, cardForScene, cueIndex, characterForCue, STATUSES, DECISION_STATES, KINDS, syncCards, noteTitle, formatOf, manuscriptWords, newSection, unitsOf, placesLabel } from './core/model.js';
@@ -310,7 +311,7 @@ export async function backupProject(app, p, { snapshots = true } = {}) {
   const full = app.project && app.project.id === p.id ? app.project : (await db.loadProject(p.id)) || p;
   const snaps = snapshots ? await db.listSnapshots(full.id) : [];
   const hist = await db.listNoteVersions({ projectId: full.id }).catch(() => []);
-  const data = { app: 'Type Fool', kind: 'project', version: 1, exported: Date.now(), device: deviceName(app), project: full, snapshots: snaps, notehist: hist, files: await filesOf([full.id]) };
+  const data = { app: 'Type Fool', kind: 'project', version: 1, exported: Date.now(), device: deviceName(app), project: full, snapshots: snaps, notehist: hist, files: await filesOf([full.id]), writing: await exportLog(full.id) };
   const bytes = await gzip(JSON.stringify(data));
   const how = await deliver(bytes, `${fileBase(full)} from ${safeName(deviceName(app))} ${stamp()}.typefool`, MIME.typefool);
   if (how !== 'cancelled') { full.lastBackup = Date.now(); await db.saveProject(full, { loud: false }); app.bus.emit('library'); }
@@ -321,7 +322,7 @@ export async function backupAll(app) {
   const projects = await db.allProjects();
   const snaps = [], hist = [];
   for (const p of projects) { snaps.push(...await db.listSnapshots(p.id)); hist.push(...await db.listNoteVersions({ projectId: p.id }).catch(() => [])); }
-  const data = { app: 'Type Fool', kind: 'library', version: 1, exported: Date.now(), device: deviceName(app), projects, snapshots: snaps, notehist: hist, files: await filesOf(projects.map((p) => p.id)), settings: { ...app.settings, deviceName: '' } };
+  const data = { app: 'Type Fool', kind: 'library', version: 1, exported: Date.now(), device: deviceName(app), projects, snapshots: snaps, notehist: hist, files: await filesOf(projects.map((p) => p.id)), writing: await exportLog(), deviceKind: defaultDeviceName(), settings: { ...app.settings, deviceName: '' } };
   const bytes = await gzip(JSON.stringify(data));
   const how = await deliver(bytes, `Type Fool backup from ${safeName(deviceName(app))} ${stamp()}.typefool`, MIME.typefool);
   if (how !== 'cancelled') {
@@ -335,6 +336,29 @@ export async function backupAll(app) {
   }
   return how;
 }
+// Your name and your settings come back with a full backup. Into a fresh app (re-added, or a new device) everything
+// comes back, and this device's own name too when the backup came from the same kind of device (an iPhone's backup
+// onto an iPhone). Into an app that's already in use, only your name, and only where it's empty here: picking up
+// the iPhone's work on the iPad leaves the iPad's own choices alone. Only plain values come in, so a damaged or
+// doctored file can't put anything else into the app.
+const PER_DEVICE = new Set(['deviceName', 'lastFullBackup', 'seenWelcome', 'seenStorage']);
+function restoreSettings(app, data, fresh) {
+  const inc = data.kind === 'library' && data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings) ? data.settings : null;
+  if (!inc) return false;
+  const s = app.settings;
+  const ok = (k, v) => /^[A-Za-z][\w-]{0,40}$/.test(k) && (typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= 300)) && (s[k] === undefined || typeof s[k] === typeof v);
+  let changed = false;
+  const take = (k) => { if (ok(k, inc[k]) && s[k] !== inc[k]) { s[k] = inc[k]; changed = true; } };
+  if (fresh) for (const k of Object.keys(inc)) { if (!PER_DEVICE.has(k)) take(k); }
+  else for (const k of ['author', 'callMe']) if (!String(s[k] || '').trim()) take(k);
+  // this device's name: only the same kind of device, and only a name someone chose (not just "iPhone")
+  const here = defaultDeviceName(), named = typeof data.device === 'string' ? data.device.trim().slice(0, 60) : '';
+  const sameKind = data.deviceKind ? data.deviceKind === here : named.includes(here); // older backups don't say their kind
+  if (fresh && named && named !== here && named !== data.deviceKind && sameKind && !String(s.deviceName || '').trim()) { s.deviceName = named; changed = true; }
+  if (fresh && Number.isFinite(data.exported)) { s.lastFullBackup = data.exported; changed = true; } // the file just restored is a backup of all of it
+  if (changed) app.saveSettings();
+  return changed;
+}
 async function restoreBackup(app, data) {
   const all = (data.kind === 'library' ? (Array.isArray(data.projects) ? data.projects : []) : data.project ? [data.project] : [])
     .filter((p) => p && typeof p === 'object' && typeof p.id === 'string' && p.id); // anything without an id isn't a story
@@ -342,6 +366,7 @@ async function restoreBackup(app, data) {
   const inboxIn = all.find((p) => p.id === INBOX_ID);
   const projects = all.filter((p) => p.id !== INBOX_ID);
   const existing = new Map(app.projects.map((m) => [m.id, m]));
+  const fresh = !app.projects.some((m) => m.id !== INBOX_ID && !m.deleted); // nothing of its own yet: re-added, or a new device
   const clashes = projects.filter((p) => existing.has(p.id));
   let mode = 'replace';
   const from = data.device ? `from ${data.device}` : 'in the backup';
@@ -409,6 +434,9 @@ async function restoreBackup(app, data) {
     const { data: b64, ...meta } = f;
     try { await db.putFile({ ...meta, projectId: pid, blob: b64ToBlob(b64, f.type) }); } catch (e) { console.warn('restore file', e); }
   }
+  // your writing history comes too: sessions join by id, and each day keeps the larger count
+  if (data.writing) { try { await mergeLog(data.writing, idMap); app.bus.emit('writing'); } catch (e) { console.warn('restore writing', e); } }
+  try { data.settingsBack = restoreSettings(app, data, fresh); } catch (e) { console.warn('restore settings', e); }
   if (app.project && mode !== 'copy' && projects.some((p) => p.id === app.project.id && !skip.has(p.id))) { app.project = null; app._layout = null; app.dirty = false; }
   const { refreshProjects } = await import('./main.js');
   await refreshProjects();
@@ -561,7 +589,7 @@ export async function importFlow(app, opts = {}) {
         const n = await restoreBackup(app, data);
         if (n === null) continue;
         app.bus.emit('library');
-        toast(`Restored ${n} ${n === 1 ? 'story' : 'stories'} from “${file.name}”`);
+        toast(`Restored ${n} ${n === 1 ? 'story' : 'stories'}${data.settingsBack ? ' and your settings' : ''} from “${file.name}”`);
         if (data.kind === 'project' && data.project) created = data.project;
         continue;
       }

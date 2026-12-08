@@ -13,6 +13,7 @@ import script from './views/script.js';
 import manuscript from './views/manuscript.js';
 import { formatOf } from './core/model.js';
 import review from './views/review.js';
+import writing from './views/writing.js';
 import { thesaurusPanel } from './views/inspector.js';
 import { installDialogs } from './dialogs.js';
 import { openPaletteUI } from './palette.js';
@@ -85,6 +86,7 @@ boot((app) => {
   registerView('structure', structure);
   registerView('script', { mount: (a, host, route) => (formatOf(a.project) === 'screenplay' ? script : manuscript).mount(a, host, route) });
   registerView('review', review);
+  registerView('writing', writing);
   installDrop(app);
   // Opening .fdx, .fountain or .typefool files with the installed app (desktop Chrome and Edge).
   if ('launchQueue' in window) {

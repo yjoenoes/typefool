@@ -75,14 +75,14 @@ export function settings(app, initialTab) {
     const showBrk = () => { brkField.style.display = (s.sessionBursts || 1) > 1 ? '' : 'none'; };
     ses.append(
       h('div', { style: { fontWeight: 700, marginBottom: '2px' } }, 'Writing sessions'),
-      h('div.small.muted', { style: { marginBottom: '12px' } }, 'A timer that sits quietly in the corner. These are the defaults; you can change them each time.'),
+      h('div.small.muted', { style: { marginBottom: '12px' } }, 'A timer that sits quietly in the corner while you write, like a run you start and stop. These are the defaults; you can change them each time. Targets and your history are in Your writing, from the Library.'),
       h('div.session-set-grid',
-        h('div.field', h('label', 'Length'), h('div.row', num(s.sessionMins || 25, 1, 600, 5, (v) => { if (v) { s.sessionMins = v; save(); } }), h('span.small.muted', 'minutes'))),
-        h('div.field', h('label', 'Repeat'), segmented([{ id: 1, label: 'Once' }, { id: 2, label: '2×' }, { id: 3, label: '3×' }, { id: 4, label: '4×' }], s.sessionBursts || 1, (v) => { s.sessionBursts = +v; save(); showBrk(); })),
+        h('div.field', h('label', 'Each sprint'), h('div.row', num(s.sessionMins || 25, 1, 600, 5, (v) => { if (v) { s.sessionMins = v; save(); } }), h('span.small.muted', 'minutes'))),
+        h('div.field', h('label', 'Sprints'), segmented([{ id: 1, label: '1' }, { id: 2, label: '2' }, { id: 3, label: '3' }, { id: 4, label: '4' }], s.sessionBursts || 1, (v) => { s.sessionBursts = +v; save(); showBrk(); })),
         brkField,
-        h('div.field', h('label', 'Word goal for a session'), h('div.row', num(s.sessionGoal || '', 0, 20000, 50, (v) => { s.sessionGoal = v || ''; save(); }, '96px'), h('span.small.muted', 'optional'))),
+        h('div.field', h('label', 'Word goal for a session (words written)'), h('div.row', num(s.sessionGoal || '', 0, 20000, 50, (v) => { s.sessionGoal = v || ''; save(); }, '96px'), h('span.small.muted', 'optional'))),
         h('div.field', h('label', 'The timer shows'), segmented([{ id: 'minutes', label: 'Minutes left' }, { id: 'ring', label: 'Just a ring' }], s.sessionShow === 'ring' ? 'ring' : 'minutes', (v) => { s.sessionShow = v; save(); app.bus.emit('session', app.session); }))),
-      h('div', { style: { marginTop: '6px' } }, switchRow('Chime', 'A soft sound when a burst or break ends. Sessions keep the screen awake while they run.', s.sessionSound !== false, (v) => { s.sessionSound = v; save(); })));
+      h('div', { style: { marginTop: '6px' } }, switchRow('Chime', 'A soft sound when a sprint or break ends. Sessions keep the screen awake while they run.', s.sessionSound !== false, (v) => { s.sessionSound = v; save(); })));
     showBrk();
     box.append(ses);
     const rows = h('div');
@@ -126,7 +126,7 @@ export function settings(app, initialTab) {
     box.append(h('div.field', h('label', 'Backups'), h('div.small.muted', s.lastFullBackup ? `Last full backup ${relTime(s.lastFullBackup)}.` : 'No backup yet.'),
       h('div.row', { style: { flexWrap: 'wrap', marginTop: '6px' } }, h('button.btn', { onclick: () => backupAll(app), html: icon('archive') + 'Back up everything' }), h('button.btn', { onclick: () => { m.close(); importFlow(app); }, html: icon('upload') + 'Restore from a backup' })),
       h('div.row', { style: { marginTop: '8px' } }, h('span.small.muted', 'Remind me'), remind)),
-      h('p.small.muted', { style: { margin: 0 } }, 'A backup is one .typefool file with every story, note and draft. Save it to Files or AirDrop it to your other devices, then open it with Import.'),
+      h('p.small.muted', { style: { margin: 0 } }, 'A backup is one .typefool file with every story, note and draft, your writing history and your settings. Save it to Files or AirDrop it to your other devices, then open it with Import.'),
       h('button.btn', { style: { alignSelf: 'flex-start' }, onclick: () => savingGuide(app), html: icon('circle-help') + 'How saving and moving works' }));
     return box;
   };
@@ -362,7 +362,7 @@ export function savingGuide(app) {
         isIOS ? h('p', installed ? 'You’re using the Home Screen app, which is the safest place: iPadOS and iOS keep a Home Screen app’s storage. ' : h('span', h('b', 'Add Type Fool to your Home Screen and always open it from there. '), 'In a Safari tab, Safari can clear a website’s data if you don’t visit it for about a week. The Home Screen app keeps its own storage. '), 'Removing Type Fool from your Home Screen, or clearing website data in Settings, deletes your work, so back up first.')
           : h('p', 'Keep Type Fool installed (Safari: File → Add to Dock; Chrome: the install icon in the address bar). Clearing your browser’s website data deletes your work, so back up first.')),
       block('archive', 'Back up: one file with everything',
-        h('p', h('b', 'Export & share → Back up this story'), ', or ', h('b', 'Settings → Storage & backup → Back up everything'), '. You get one .typefool file with your stories, notes, history and attachments.'),
+        h('p', h('b', 'Export & share → Back up this story'), ', or ', h('b', 'Settings → Storage & backup → Back up everything'), '. You get one .typefool file with your stories, notes, history and attachments. Back up everything also keeps your writing sessions, day counts and settings.'),
         h('p', isIOS ? 'Choose Save to Files and pick On My iPad, or AirDrop it straight to another device.' : 'It goes to your Downloads folder. Keep a copy somewhere safe.'),
         h('p.small.muted', `Type Fool reminds you quietly when there are changes that aren’t in a backup yet${app.settings.backupDays ? ` (after ${app.settings.backupDays === 1 ? 'a day' : app.settings.backupDays + ' days'})` : ''}. You can change that below.`)),
       block('send', `Carry on on your ${other}`,
@@ -389,7 +389,7 @@ export function welcome(app) {
     body: h('div.col', { style: { gap: '16px', paddingTop: '18px' } },
       h('div.row', { style: { gap: '14px' } }, h('img', { src: 'assets/icons/icon-192.png', alt: '', style: { width: '58px', height: '58px', borderRadius: '14px', boxShadow: 'var(--sh-1)' } }), h('div', h('div', { style: { font: '700 26px/1.1 var(--serif)', letterSpacing: '-.01em' } }, 'Welcome to Type Fool'), h('div.muted', 'From free-writing to a finished screenplay.'))),
       step('notebook-pen', 'Write freely', 'The notebook is for thinking on the page. Free-write mode hides everything else, and Keep going stops you deleting.'),
-      step('aperture', 'Develop it', 'Develop reads a note and suggests where each passage belongs: a character’s wound, a scene card, the logline. Then the writing partner asks what the note leaves open, and your answers go back into the note, dated.'),
+      step('aperture', 'Develop it', 'In a story, Develop reads a note and suggests where each passage belongs: a character’s wound, a scene card, the logline. Then the writing partner asks what the note leaves open, and your answers go back into the note, dated.'),
       step('clapperboard', 'Write the script, or the manuscript', 'Final Draft-style elements and page breaks, .fdx in and out, a title page. Short stories, novels and poems too.'),
       step('shield-check', 'Stay consistent', 'Review flags anything that contradicts what you’ve decided: a retired name, an age, a place spelt two ways, a night scene at noon.'),
       h('div.card-box.welcome-note', h('span', { html: icon('hard-drive') }), h('div.grow.small', h('b', 'An offline app: your work stays on this device. '), isIOS && !isStandalone() ? 'Add it to your Home Screen first (Share → Add to Home Screen) so it opens without a connection and keeps your work. ' : 'No account and no cloud. ', 'To carry on elsewhere, back up and AirDrop the file. ', h('button.linkish', { onclick: () => savingGuide(app) }, 'How saving and moving works')))),

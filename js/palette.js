@@ -59,6 +59,7 @@ export function openPaletteUI(app, mode) {
     cmd('timer', app.session ? 'Writing session: pause or stop' : 'Start a writing session', () => app.sessionSheet());
     cmd('lightbulb', 'Open Ideas', () => app.go('#/ideas'));
     cmd('house', 'Library', () => app.go('#/'));
+    cmd('timer', 'Your writing: weeks, streaks and sessions', () => app.go('#/writing'));
     cmd('upload', 'Import a file…', () => app.importFlow());
     cmd('archive', 'Back up everything', () => app.dialogs.backupAll());
     for (const [id, label, ic] of [['system', 'Auto', 'monitor'], ['light', 'Light', 'sun'], ['paper', 'Paper', 'feather'], ['dark', 'Dark', 'moon'], ['midnight', 'Midnight', 'lightbulb']]) if (app.settings.theme !== id) cmd(ic, `Appearance: ${label}`, () => { app.settings.theme = id; app.saveSettings(); });

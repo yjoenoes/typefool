@@ -8,7 +8,8 @@ import { newProject, newInbox, migrate, INBOX_ID, syncCards, KINDS, COLORS, form
 import { analyze } from './core/continuity.js';
 import { syncAnswers, syncFlags } from './core/sync.js';
 import * as wlog from './core/writinglog.js';
-import { onWords, sessionChip } from './views/session.js';
+import { onWords, onFlow, sessionChip } from './views/session.js';
+import * as flow from './core/wordflow.js';
 import { layoutScript, mergeSpecs } from './script/layout.js';
 import { DEFAULT_PAGE, A4_PAGE } from './script/elements.js';
 import { icon } from './ui/icons.js';
@@ -95,6 +96,8 @@ app.save = async function () {
     const total = wlog.projectWords(p);
     if (app._wordsBase !== undefined && app._wordsPid === p.id) { const d = total - app._wordsBase; if (d) { wlog.addWords(d); onWords(d); } }
     app._wordsBase = total; app._wordsPid = p.id;
+    // words written and cut, and where: a replaced word changes nothing net, but it was written
+    try { const f = flow.take(p); if (f && (f.written || f.cut)) { wlog.addFlow(f.written, f.cut); onFlow(f, p); } } catch (e) { console.warn('word flow', e); }
     const i = app.projects.findIndex((x) => x.id === p.id);
     const meta = db.metaOf(p);
     if (i >= 0) app.projects[i] = meta; else app.projects.push(meta);
@@ -166,7 +169,7 @@ function swapIn(fresh) {
   try { if (app._view && app._view.destroy) app._view.destroy(); } catch (e) { console.warn(e); }
   app._view = null;
   app.project = fresh; app.dirty = false; app._loud = false; app._held = false; app._layout = null;
-  app._wordsBase = wlog.projectWords(fresh); app._wordsPid = fresh.id;
+  app._wordsBase = wlog.projectWords(fresh); app._wordsPid = fresh.id; flow.reset(fresh);
   app._swapping = false;
   renderNow(app.route);
   requestAnimationFrame(() => { for (const [path, t, l] of kept) { let el = root; for (const i of path) el = el && el.children[i]; if (el) { el.scrollTop = t; el.scrollLeft = l; } } });
@@ -299,7 +302,7 @@ async function openProject(pid) {
   app.project = p; app._loud = false;
   app.focus = null;
   p.opened = Date.now(); if (p.id !== INBOX_ID) app.dirty = true;
-  app._wordsBase = wlog.projectWords(p); app._wordsPid = p.id;
+  app._wordsBase = wlog.projectWords(p); app._wordsPid = p.id; flow.reset(p);
   app._layout = null;
   app.flags = [];
   app.bus.emit('project:open', p);
@@ -378,6 +381,7 @@ async function route() {
   if (!parts[0]) r = { name: 'library' };
   else if (parts[0] === 'ideas') r = { name: 'project', pid: INBOX_ID, section: 'notebook', sub: parts[1] || '' };
   else if (parts[0] === 'p') r = { name: 'project', pid: parts[1], section: parts[2] || 'script', sub: parts[3] || '', sub2: parts[4] || '' };
+  else if (parts[0] === 'writing') r = { name: 'writing' };
   else r = { name: 'library' };
   if (r.name === 'project') {
     const p = await openProject(r.pid);
@@ -423,7 +427,7 @@ function renderNow(prev) {
   app._view = null;
   const host = $('#view');
   host.innerHTML = '';
-  const key = r.name === 'library' ? 'library' : r.section;
+  const key = r.name === 'project' ? r.section : r.name;
   const mod = views[key];
   if (!mod) { host.append(h('div.empty', h('h3', 'Not found'))); return; }
   app._viewProject = app.project;
@@ -447,7 +451,7 @@ function renderRail() {
   rail.append(h('div.rail-head', { 'aria-hidden': 'true' })); // lines up with the top bar; see app.css
   const inProject = r.name === 'project' && app.project && app.project.id !== INBOX_ID;
   if (r.name === 'library' || !inProject) {
-    rail.append(navBtn('house', 'Library', r.name === 'library', () => go('#/')));
+    rail.append(navBtn('house', 'Library', r.name === 'library' || r.name === 'writing', () => go('#/')));
     rail.append(navBtn('lightbulb', 'Ideas', r.name === 'project' && r.pid === INBOX_ID, () => go('#/ideas')));
   } else {
     const fmt = formatOf(app.project);
@@ -511,7 +515,7 @@ function renderTopbar() {
   const r = app.route;
   centerSlot = h('div.center-slot');
   const center = h('div.center', centerSlot);
-  bar.classList.toggle('lib', r.name === 'library');
+  bar.classList.toggle('lib', r.name === 'library' || r.name === 'writing');
   extraSlot = h('div.actions');
   saveStateEl = h('div.save-state');
   if (r.name === 'library') {
@@ -521,6 +525,13 @@ function renderTopbar() {
       h('div.actions', extraSlot, chip(),
         h('button.btn.ghost.icon.sm.search-btn', { title: `Search (${MOD}K)`, onclick: () => openPalette(), html: icon('search') }),
       ));
+    return;
+  }
+  if (r.name === 'writing') {
+    // Your writing lives under the Library: the way back on the left, the title where the name sits, the timer on the right
+    bar.append(h('div.tb-start', h('button.btn.ghost.sm.tb-back', { 'aria-label': 'Back to the Library', onclick: () => go('#/'), html: icon('chevron-left') + '<span>Library</span>' })),
+      h('h1.brandlock.tb-title', 'Your writing'),
+      h('div.actions', extraSlot, chip()));
     return;
   }
   const p = app.project;
