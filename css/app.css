@@ -790,12 +790,9 @@ body.deep #topbar .proj, body.deep #topbar .back-btn { pointer-events: none; opa
 @keyframes tf-vt-in { from { opacity: 0; transform: translateY(5px); } }
 @keyframes tf-toast { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 @media (any-hover: hover) { .li:hover { background: var(--surface-3); } .icard:hover { box-shadow: var(--sh-2); } }
-/* the mark and wordmark: the ink tile on the light themes, the paper tile on the dark ones */
+/* the mark and wordmark: the app icon, ink, in every theme */
 .brandlock { display: inline-flex; align-items: center; gap: 9px; }
-.brandlock .mk { width: 26px; height: 26px; border-radius: 7px; display: block; }
-.mk-paper { display: none !important; }
-[data-theme="dark"] .mk-ink, [data-theme="midnight"] .mk-ink { display: none !important; }
-[data-theme="dark"] .mk-paper, [data-theme="midnight"] .mk-paper { display: block !important; }
+.brandlock .mk { width: 26px; height: 26px; display: block; }
 .wordmark { display: block; height: 18px; aspect-ratio: 474.0 / 127.0; background: currentColor; -webkit-mask: url(../assets/brand/wordmark.svg) no-repeat left center / contain; mask: url(../assets/brand/wordmark.svg) no-repeat left center / contain; }
 
 /* ---------- layout pass: every device and orientation ---------- */
@@ -833,11 +830,10 @@ body.deep #topbar .proj, body.deep #topbar .back-btn { pointer-events: none; opa
 /* short landscape screens (iPhone sideways, small windows): a compact rail that scrolls */
 @media (max-height: 520px) and (min-width: 701px) {
   :root { --top: 52px; }
-  /* the first button sits in the top bar's row, centred on the same line as the bar's contents */
-  #rail { padding-top: calc(var(--safe-t) + (var(--top) - 36px) / 2); }
-  #rail .rail-head { display: none; }
-  #rail .nav-btn { height: 36px; padding: 0; justify-content: center; }
+  /* compact buttons that start where the page starts, as on iPad; search is in the top bar here */
+  #rail .nav-btn { height: 32px; padding: 0; justify-content: center; }
   #rail .nav-btn > span:not(.dot) { display: none; }
+  #rail .rail-search { display: none; }
 }
 /* the narrowest windows (Slide Over, iPhone SE, a third of an iPad): tab labels fit */
 @media (max-width: 400px) { .nav-btn { font-size: 9.5px; letter-spacing: -.01em; } }
@@ -925,6 +921,9 @@ h1, h2, h3, h4, .modal-head h3, .empty h3, .section-title, .ft, .tipcard b { tex
 p, li, .small, .muted, .sub, .help, .hint, .toast, .tipcard, .banner, .save-strip, .act-detail, .scan-help, .intro-banner, .fd, .log { text-wrap: pretty; }
 .prose, .prose *, [contenteditable], [contenteditable] *, .sheet, .sheet *, textarea, input { text-wrap: wrap; }
 
+/* While the window changes size (turning a phone, resizing a window) nothing animates: the layout lands in one
+   step instead of sliding between two (js/ui/frame.js sets the class). */
+html.resizing *, html.resizing *::before, html.resizing *::after { transition: none !important; animation: none !important; }
 /* ---------- the frame: the top bar and side bar as one ---------- */
 /* On iPad and the Mac the top bar and the side bar are one surface, with no line between them; a single hairline,
    rounded at its inner corner, marks where the frame meets the page. On iPad the top bar's contents sit a touch
@@ -932,7 +931,10 @@ p, li, .small, .muted, .sub, .help, .hint, .toast, .tipcard, .banner, .save-stri
 @media (min-width: 701px) {
   #stage { background: var(--surface); }
   #rail { border-right: 0; }
-  #rail .rail-head { border-bottom: 0; margin-right: 0; }
+  /* the first button starts exactly where the page starts (the 2px is the rail's gap between buttons) */
+  #rail .rail-head { border-bottom: 0; margin: 0 0 0 calc(-1 * var(--safe-l)); height: calc(var(--top) + var(--safe-t) - 2px); }
+  /* the name sits in the middle of the screen, not just of the bar beside the rail */
+  #topbar.lib .brandlock { transform: translateX(calc((var(--safe-r) - var(--safe-l) - var(--rail)) / 2)); }
   #topbar { border-bottom: 0; padding-top: calc(var(--safe-t) + min(var(--safe-t), 4px)); }
   #view { background: var(--bg); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-top-left-radius: 14px; }
   body.deep #view { border-left: 0; border-top-left-radius: 0; }
