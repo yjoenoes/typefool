@@ -26,6 +26,26 @@ export function refreshStatusBar() {
   if (meta && meta.content !== c) meta.content = c;
 }
 
+/** iOS can lose track of where things are after a Home Screen app turns: the page looks right, but taps land
+ *  somewhere else (the top bar's timer and search went dead on an iPhone turned sideways and back). Taking the app
+ *  out of the layout and straight back in, in one step, makes WebKit work everything out afresh. Nothing is drawn
+ *  in between and scroll positions are put back. While you're typing it waits (false), so the keyboard stays up. */
+export function healLayout() {
+  const app = document.getElementById('app');
+  if (!app) return true;
+  const a = document.activeElement;
+  if (a && app.contains(a) && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return false;
+  const kept = [];
+  for (const el of app.querySelectorAll('*')) if (el.scrollTop || el.scrollLeft) kept.push([el, el.scrollTop, el.scrollLeft]);
+  const was = app.style.display;
+  app.style.display = 'none';
+  void app.offsetHeight;
+  app.style.display = was;
+  for (const [el, top, left] of kept) { el.scrollTop = top; el.scrollLeft = left; }
+  if (scrollX || scrollY) scrollTo(0, 0);
+  return true;
+}
+
 /** iPad only: is this Home Screen app in a window rather than full screen? */
 export function inWindow() {
   if (!isIOS || !isStandalone()) return false;
@@ -45,12 +65,21 @@ export function installFrame() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { placeWindowButtons(); refreshStatusBar(); } });
   addEventListener('pageshow', () => refreshStatusBar());
   // While the size changes (a phone turning, a window resizing) nothing animates, so the new layout lands in one
-  // step; once it settles, the window-button check runs and iOS is asked to recolour the status bar.
-  let t = 0;
+  // step. Once it settles, the window-button check runs, and a Home Screen app that has turned gets its layout
+  // worked out afresh (healLayout). The status bar strip is left alone here: it doesn't change colour on a turn.
+  let t = 0, wide = innerWidth > innerHeight, pending = false;
   const root = document.documentElement;
-  const onResize = () => { root.classList.add('resizing'); clearTimeout(t); t = setTimeout(() => { root.classList.remove('resizing'); placeWindowButtons(); refreshStatusBar(); }, 450); };
+  const heal = () => { pending = !healLayout(); };
+  const settle = () => {
+    root.classList.remove('resizing');
+    placeWindowButtons();
+    const now = innerWidth > innerHeight;
+    if (now !== wide) { wide = now; if (isIOS && isStandalone()) heal(); }
+  };
+  const onResize = () => { root.classList.add('resizing'); clearTimeout(t); t = setTimeout(settle, 450); };
   addEventListener('resize', onResize);
   addEventListener('orientationchange', onResize);
+  document.addEventListener('focusout', () => { if (pending) setTimeout(() => { if (pending) heal(); }, 0); });
   placeWindowButtons();
   refreshStatusBar();
 }
