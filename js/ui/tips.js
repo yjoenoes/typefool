@@ -10,7 +10,7 @@ export const TIPS = {
   questions: { icon: 'message-circle-question', title: 'Writing partner', short: 'A few questions drawn from your notes.',
     text: 'Short questions about what your notes already say: who someone is, what they want, how two people are tied, what a place feels like, and the questions you left yourself. A few at a time; skip any of them. Your answers go into the right section and into the note they came from, dated.' },
   session: { icon: 'timer', title: 'Writing session', short: 'Write for a set time, quietly.',
-    text: 'Pick how long. A small timer sits in the corner while you write, and a soft chime marks breaks and the end. You can always stop. Nothing hides the rest of the app unless you turn on “Hold me to it”.' },
+    text: 'A small timer sits in the corner while you write, and a soft chime marks each break and the end. You can stop whenever you like; what you wrote still counts. Nothing hides the rest of the app unless you turn on “Hold me to it”.' },
   focus: { icon: 'focus', title: 'Focus on one note', short: 'Sections show what came from this note first.',
     text: 'After you develop a note, Characters, Locations, Story and Structure show what came from it first. Tap “Show all” to see everything again. The script is never filtered.' },
   freewrite: { icon: 'maximize-2', title: 'Free-write', short: 'A full-screen page with nothing else on it.',
